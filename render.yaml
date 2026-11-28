@@ -1,4 +1,4 @@
-# Render Blueprint: New + > Blueprint, pick this repository, fill in the two secrets when asked.
+# Render Blueprint: New + > Blueprint, pick this repository, provide the PostgreSQL connection string.
 services:
   - type: web
     name: ledger-of-nights
@@ -15,7 +15,7 @@ services:
       - key: ADMIN_USERNAME
         value: Admin001
       - key: ADMIN_PASSWORD
-        sync: false
+        generateValue: true
       - key: DATABASE_URL
         sync: false
       - key: SESSION_SECRET
