@@ -1,0 +1,11 @@
+<li class="entry entry-<%= p.kind %>">
+  <span class="entry-moon" title="<%= t('under', { phase: nameOf(phaseOf(p.published_at)) }) %>"><%- moonSVG(phaseOf(p.published_at), { size: 26 }) %></span>
+  <a class="entry-link" href="/writing/<%= p.slug %>">
+    <p class="entry-meta"><time datetime="<%= new Date(p.published_at).toISOString() %>"><%= fmtDate(p.published_at) %></time>, <%= lang === 'en' ? p.kindName.toLowerCase() : p.kindName %></p>
+    <h3 class="entry-title"><%= p.title %></h3>
+    <% if (p.kind === 'picture' && p.cover_image_id) { %>
+      <img class="entry-pic" src="/media/<%= p.cover_image_id %>?size=thumb" alt="" loading="lazy">
+    <% } %>
+    <% if (p.summary) { %><p class="entry-sum"><%= p.summary %></p><% } %>
+  </a>
+</li>

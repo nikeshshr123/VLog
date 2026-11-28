@@ -1,0 +1,74 @@
+<%- include('_head') %>
+<% Object.values(FONTS).forEach(function (f) { %><link rel="stylesheet" href="<%= f.href %>"><% }) %>
+<form method="post" action="/admin/appearance">
+<input type="hidden" name="_csrf" value="<%= csrf %>">
+<header class="head"><h1>Appearance</h1><button class="btn primary">Save appearance</button></header>
+
+<section class="panel">
+  <h2>Which moon</h2>
+  <p class="fine">Each theme recolours the whole site: sky, type, links and the moon itself.</p>
+  <div class="themes">
+  <% Object.keys(THEMES).forEach(function (k) { const t = THEMES[k]; %>
+    <label class="theme" style="--sky:<%= t.vars.sky %>;--sky-2:<%= t.vars['sky-2'] %>;--ink:<%= t.vars.ink %>;--mute:<%= t.vars.mute %>;--moon:<%= t.vars.moon %>;--moon-dark:<%= t.vars['moon-dark'] %>;--moon-sea:<%= t.vars['moon-sea'] %>;--accent:<%= t.vars.accent %>;--glow:<%= t.vars.glow %>">
+      <input type="radio" name="theme" value="<%= k %>"<%= s.theme === k ? ' checked' : '' %>>
+      <span class="theme-card">
+        <%- moonSVG(k === 'newmoon' ? 0.06 : k === 'blue' ? 0.5 : k === 'harvest' ? 0.5 : k === 'daylight' ? 0.3 : k === 'blood' ? 0.5 : 0.36, { size: 64, detail: true, eclipse: !!t.eclipse }) %>
+        <b><%= t.name %></b><i><%= t.mood %></i>
+      </span>
+    </label>
+  <% }) %>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>The moon on the front page</h2>
+  <div class="seg wide">
+    <label><input type="radio" name="moonMode" value="live"<%= s.moonMode !== 'fixed' ? ' checked' : '' %>><span>Tonight's real phase</span></label>
+    <label><input type="radio" name="moonMode" value="fixed"<%= s.moonMode === 'fixed' ? ' checked' : '' %>><span>Always the same phase</span></label>
+  </div>
+  <p class="fine">With the real phase, the moon changes every night to match the sky. Right now it is a <%= nameOf(livePhase) %>.</p>
+  <div class="phases">
+    <% PHASES.forEach(function (p) { %>
+    <label><input type="radio" name="fixedPhase" value="<%= p[0] %>"<%= s.fixedPhase === p[0] ? ' checked' : '' %>><span><%- glyph(Number(p[0])) %><%= p[1] %></span></label>
+    <% }) %>
+  </div>
+  <p class="fine">The phase picker applies only when ��Always the same phase�� is chosen. The Eclipse theme always shows an eclipse.</p>
+  <div class="row">
+    <label>Seen from <select name="hemisphere">
+      <option value="north"<%= s.hemisphere !== 'south' ? ' selected' : '' %>>the northern hemisphere</option>
+      <option value="south"<%= s.hemisphere === 'south' ? ' selected' : '' %>>the southern hemisphere</option></select></label>
+    <label class="check"><input type="checkbox" name="useMoon" value="1"<%= s.moonOverride ? ' checked' : '' %>> Use my own moon colour
+      <input type="color" name="moonOverride" value="<%= s.moonOverride || theme.vars.moon %>" aria-label="Moon colour"></label>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Sky and movement</h2>
+  <div class="row">
+    <label class="check"><input type="checkbox" name="showStars" value="1"<%= s.showStars === '1' ? ' checked' : '' %>> Show stars</label>
+    <label>Stars <select name="starDensity">
+      <% [['sparse', 'A few'], ['medium', 'A clear night'], ['dense', 'Far from any city']].forEach(function (d) { %><option value="<%= d[0] %>"<%= s.starDensity === d[0] ? ' selected' : '' %>><%= d[1] %></option><% }) %></select></label>
+    <label class="check"><input type="checkbox" name="motion" value="1"<%= s.motion === '1' ? ' checked' : '' %>> Animate: turning 3D moon, drifting stars, meteors</label>
+  </div>
+  <p class="fine">Readers who ask their device for less motion always get a still sky.</p>
+</section>
+
+<section class="panel">
+  <h2>Type</h2>
+  <div class="fonts">
+  <% Object.keys(FONTS).forEach(function (k) { const f = FONTS[k]; %>
+    <label class="fontpick"><input type="radio" name="fontPairing" value="<%= k %>"<%= s.fontPairing === k ? ' checked' : '' %>>
+      <span><b style="font-family:<%= f.display %>">The moon does not hurry</b>
+      <em style="font-family:<%= f.body %>">Nobody looks at a half moon and calls it a failed full one.</em>
+      <small><%= f.name %>. <%= f.note %></small></span></label>
+  <% }) %>
+  </div>
+  <div class="row">
+    <label>Reading size <input type="range" name="textSize" min="15" max="22" step="1" value="<%= s.textSize %>" data-out="ts"> <output id="ts"><%= s.textSize %></output> px</label>
+    <label class="check"><input type="checkbox" name="useAccent" value="1"<%= s.accentOverride ? ' checked' : '' %>> Use my own link colour
+      <input type="color" name="accentOverride" value="<%= s.accentOverride || theme.vars.accent %>" aria-label="Link colour"></label>
+  </div>
+</section>
+<p><button class="btn primary">Save appearance</button> <a class="btn" href="/" target="_blank" rel="noopener">Open the site</a></p>
+</form>
+<%- include('_foot') %>

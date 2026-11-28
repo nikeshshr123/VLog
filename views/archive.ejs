@@ -1,0 +1,27 @@
+<%- include('partials/head') %>
+<section class="page-head">
+  <h1><%= t('allWriting') %></h1>
+  <p class="page-sub"><%= t('entries', lang === 'ne' ? t.num(count) : count) %><% if (kind) { %><%= t('only', t.kinds(kind).replace(/s$/, '')) %><% } %><% if (tag) { %><%= t('about', tag) %><% } %><%= lang === 'ne' ? '?' : '.' %></p>
+  <nav class="filters" aria-label="Filter">
+    <a href="/writing<%= tag ? '?tag=' + encodeURIComponent(tag) : '' %>"<%- !kind ? ' aria-current="true"' : '' %>><%= t('everything') %></a>
+    <% Object.keys(KINDS).forEach(function (k) { %>
+      <a href="/writing?kind=<%= k %><%= tag ? '&tag=' + encodeURIComponent(tag) : '' %>"<%- kind === k ? ' aria-current="true"' : '' %>><%= t.kinds(k) %></a>
+    <% }) %>
+  </nav>
+  <% if (tags.length) { %>
+  <p class="tagcloud">
+    <% tags.forEach(function (tg) { %><a href="/writing?tag=<%= encodeURIComponent(tg[0]) %><%= kind ? '&kind=' + kind : '' %>"<%- tag === tg[0] ? ' aria-current="true"' : '' %>><%= tg[0] %></a> <% }) %>
+    <% if (tag) { %><a class="clear" href="/writing<%= kind ? '?kind=' + kind : '' %>"><%= t('clear') %></a><% } %>
+  </p>
+  <% } %>
+</section>
+<section class="ledger">
+  <% if (!years.length) { %><p class="empty"><%= t('noMatch') %> <a href="/writing"><%= t('showAll') %></a></p><% } %>
+  <% years.forEach(function (y) { %>
+    <h2 class="year"><%= t.num(y.year).replace(/,/g, '') %></h2>
+    <ol class="entries">
+      <% y.posts.forEach(function (p) { %><%- include('partials/entry', { p: p }) %><% }) %>
+    </ol>
+  <% }) %>
+</section>
+<%- include('partials/foot') %>

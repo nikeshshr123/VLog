@@ -1,0 +1,18 @@
+<%- include('partials/head') %>
+<section class="page-head">
+  <h1><%= t('navPictures') %></h1>
+  <p class="page-sub"><%= t('picturesSub') %></p>
+</section>
+<% if (!posts.length) { %>
+  <p class="empty wide"><%= t('noPictures') %><% if (isAdmin) { %> <a href="/admin/posts/new">Add a picture entry</a><% } %></p>
+<% } else { %>
+<ul class="wall">
+  <% posts.forEach(function (p) { %>
+  <li><a href="/writing/<%= p.slug %>" data-tilt>
+    <img src="/media/<%= p.cover_image_id %>?size=thumb" alt="<%= p.title %>" loading="lazy">
+    <span class="wall-cap"><b><%= p.title %></b><i><%= fmtDate(p.published_at) %></i></span>
+  </a></li>
+  <% }) %>
+</ul>
+<% } %>
+<%- include('partials/foot') %>

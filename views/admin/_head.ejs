@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="csrf" content="<%= csrf %>">
+<title><%= title %> | Admin</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Noto+Serif+Devanagari:wght@400;600&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="/css/admin.css?v=3">
+</head>
+<body>
+<div class="shell">
+<aside class="side">
+  <a class="side-name" href="/admin"><%- moonSVG(livePhase, { size: 26 }) %><span><%= s.siteTitle %></span></a>
+  <nav aria-label="Admin">
+    <% const nav = [['/admin', 'Overview'], ['/admin/posts', 'Writing'], ['/admin/media', 'Pictures'], ['/admin/appearance', 'Appearance'], ['/admin/settings', 'Site text'], ['/admin/account', 'Account']]; %>
+    <% nav.forEach(function (n) { const on = n[0] === '/admin' ? (path === '/admin' || path === '/admin/') : path.startsWith(n[0]); %>
+      <a href="<%= n[0] %>"<%- on ? ' aria-current="page"' : '' %>><%= n[1] %></a>
+    <% }) %>
+  </nav>
+  <div class="side-foot">
+    <a href="/" target="_blank" rel="noopener">View the site</a>
+    <form method="post" action="/admin/logout"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="linkish">Sign out</button></form>
+  </div>
+</aside>
+<main class="main">
+<% if (flash) { %><p class="flash<%= flash.bad ? ' bad' : '' %>" role="status"><%= flash.text %></p><% } %>

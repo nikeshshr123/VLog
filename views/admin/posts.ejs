@@ -1,0 +1,23 @@
+<%- include('_head') %>
+<header class="head"><h1>Writing</h1><a class="btn primary" href="/admin/posts/new">Write a new entry</a></header>
+<% if (!posts.length) { %>
+  <p class="none big">The ledger is empty. <a href="/admin/posts/new">Write the first entry</a>.</p>
+<% } else { %>
+<section class="panel flush">
+<table class="rows"><thead><tr><th></th><th>Title</th><th>Kind</th><th>State</th><th>Date</th><th class="num">Views</th><th></th></tr></thead><tbody>
+<% posts.forEach(function (p) { const sched = p.status === 'published' && new Date(p.published_at) > new Date(); %>
+<tr>
+  <td class="glyph"><% if (p.published_at) { %><%- moonSVG(phaseOf(p.published_at), { size: 20 }) %><% } %></td>
+  <td><a class="strong" href="/admin/posts/<%= p.id %>"><%= p.title || p.title_ne %></a></td>
+  <td><%= KINDS[p.kind] || 'Essay' %></td>
+  <td><span class="pill <%= sched ? 'sched' : p.status %>"><%= sched ? 'Scheduled' : p.status === 'published' ? 'Published' : 'Draft' %></span></td>
+  <td><%= p.published_at ? fmtDate(p.published_at) : '' %></td>
+  <td class="num"><%= p.views %></td>
+  <td class="acts"><a href="/writing/<%= p.slug %>" target="_blank" rel="noopener">View</a>
+    <form method="post" action="/admin/posts/<%= p.id %>/delete" data-confirm="Delete ��<%= p.title || p.title_ne %>��? This cannot be undone."><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="linkish danger">Delete</button></form></td>
+</tr>
+<% }) %>
+</tbody></table>
+</section>
+<% } %>
+<%- include('_foot') %>

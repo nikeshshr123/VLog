@@ -1,0 +1,25 @@
+<%- include('_head') %>
+<header class="head"><h1>Pictures</h1></header>
+<form class="drop panel" method="post" action="/admin/media" enctype="multipart/form-data">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <label class="file big">Choose pictures to upload <small>JPEG, PNG, WebP, GIF or AVIF, up to 12 MB each. Large photos are shrunk to fit the web.</small>
+    <input type="file" name="files" accept="image/*" multiple required></label>
+  <button class="btn primary">Upload</button>
+</form>
+<% if (!pics.length) { %><p class="none big">No pictures yet. Upload one above, then use it as a cover or place it inside an entry.</p><% } %>
+<ul class="lib">
+<% pics.forEach(function (im) { %>
+<li class="panel">
+  <a href="/media/<%= im.id %>" target="_blank" rel="noopener"><img src="/media/<%= im.id %>?size=thumb" alt="<%= im.alt || im.filename %>" loading="lazy"></a>
+  <p class="lib-name" title="<%= im.filename %>"><%= im.filename %></p>
+  <p class="fine"><%= im.width ? im.width + ' �� ' + im.height + ', ' : '' %><%= (im.bytes / 1024).toFixed(0) %> KB<%= im.covers ? ', cover of ' + im.covers + (im.covers === 1 ? ' entry' : ' entries') : '' %></p>
+  <form method="post" action="/admin/media/<%= im.id %>/alt" class="alt"><input type="hidden" name="_csrf" value="<%= csrf %>">
+    <input name="alt" value="<%= im.alt %>" placeholder="Describe it for readers who cannot see it" aria-label="Description"><button class="btn small">Save</button></form>
+  <div class="lib-acts">
+    <button type="button" class="linkish" data-copy="![<%= (im.alt || '').replace(/[\[\]"]/g, '') %>](/media/<%= im.id %>)">Copy code for the text</button>
+    <form method="post" action="/admin/media/<%= im.id %>/delete" data-confirm="Delete this picture? Entries using it as a cover will lose their cover."><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="linkish danger">Delete</button></form>
+  </div>
+</li>
+<% }) %>
+</ul>
+<%- include('_foot') %>

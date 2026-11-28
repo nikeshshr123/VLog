@@ -1,0 +1,74 @@
+<%- include('_head') %>
+<form method="post" action="/admin/settings" data-dirty-guard>
+<input type="hidden" name="_csrf" value="<%= csrf %>">
+<header class="head"><h1>Site text</h1><button class="btn primary">Save changes</button></header>
+
+<p class="fine lead">Each text has an English box and a Nepali box. Readers switch language at the top of the site; an empty Nepali box shows the English text instead.</p>
+<% function pair(label, key, opts) { opts = opts || {}; %>
+  <div class="pair">
+    <label><%= label %><% if (opts.hint) { %> <small><%= opts.hint %></small><% } %>
+      <% if (opts.rows) { %><textarea name="<%= key %>" rows="<%= opts.rows %>"><%= s[key] %></textarea><% } else { %><input name="<%= key %>" value="<%= s[key] %>"<%= opts.required ? ' required' : '' %>><% } %></label>
+    <label lang="ne"><%= label %>, ????????
+      <% if (opts.rows) { %><textarea name="<%= key %>_ne" rows="<%= opts.rows %>" lang="ne"><%= s[key + '_ne'] %></textarea><% } else { %><input name="<%= key %>_ne" value="<%= s[key + '_ne'] %>" lang="ne"><% } %></label>
+  </div>
+<% } %>
+<section class="panel form">
+  <h2>Name and front page</h2>
+  <% pair('Site name', 'siteTitle', { required: true }) %>
+  <% pair('Line under the name', 'tagline') %>
+  <% pair('Opening quote', 'epigraph', { rows: 2 }) %>
+  <% pair('Who said it', 'epigraphBy', { hint: 'leave empty if it is yours' }) %>
+  <% pair('A paragraph under the moon', 'homeIntro', { rows: 3, hint: 'optional' }) %>
+  <% pair('Heading above the list of entries', 'listHeading') %>
+  <div class="pair">
+    <label>Entries per page<input type="number" name="postsPerPage" min="1" max="30" value="<%= s.postsPerPage %>"></label>
+    <label>Language a new visitor sees first<select name="defaultLang">
+      <option value="en"<%= s.defaultLang !== 'ne' ? ' selected' : '' %>>English</option>
+      <option value="ne"<%= s.defaultLang === 'ne' ? ' selected' : '' %>>??????</option></select></label>
+  </div>
+  <label>Name that signs each entry <small>leave empty to leave entries unsigned</small><input name="authorName" value="<%= s.authorName %>" maxlength="80"></label>
+</section>
+
+<section class="panel form">
+  <h2>About page</h2>
+  <label class="check"><input type="checkbox" name="showAbout" value="1"<%= s.showAbout === '1' ? ' checked' : '' %>> Show the About page</label>
+  <% pair('Heading', 'aboutTitle') %>
+  <% pair('Text', 'aboutBody', { rows: 9, hint: 'blank line between paragraphs; *italic*, **bold**' }) %>
+  <fieldset><legend>Your picture</legend>
+    <div class="picker">
+      <label class="pick none"><input type="radio" name="aboutImageId" value=""<%= !s.aboutImageId ? ' checked' : '' %>><span>None</span></label>
+      <% library.forEach(function (im) { %><label class="pick"><input type="radio" name="aboutImageId" value="<%= im.id %>"<%= s.aboutImageId === String(im.id) ? ' checked' : '' %>><img src="/media/<%= im.id %>?size=thumb" alt="<%= im.alt || im.filename %>" loading="lazy"></label><% }) %>
+    </div>
+    <p class="fine">Upload new pictures under <a href="/admin/media">Pictures</a>, then choose one here.</p>
+  </fieldset>
+</section>
+
+<section class="panel form">
+  <h2>Footer, links and search engines</h2>
+  <% pair('��Made by�� name in the footer', 'madeBy', { hint: 'leave both empty to hide the line' }) %>
+  <% pair('Footer line', 'footerNote') %>
+  <label>Links <small>one per line, as: Name | https://address</small><textarea name="socials" rows="4" placeholder="Instagram | https://instagram.com/you&#10;Email | mailto:you@example.com"><%= s.socials %></textarea></label>
+  <% pair('Description for search engines', 'metaDescription', { rows: 2 }) %>
+</section>
+
+<section class="panel form">
+  <h2>What readers see and what is counted</h2>
+  <label class="check"><input type="checkbox" name="showGallery" value="1"<%= s.showGallery === '1' ? ' checked' : '' %>> Show the Pictures page</label>
+  <label class="check"><input type="checkbox" name="showPhaseOnPosts" value="1"<%= s.showPhaseOnPosts === '1' ? ' checked' : '' %>> Show the moon phase each entry was written under</label>
+  <label class="check"><input type="checkbox" name="showViews" value="1"<%= s.showViews === '1' ? ' checked' : '' %>> Show readers how many times an entry has been read</label>
+  <label class="check"><input type="checkbox" name="trackVisits" value="1"<%= s.trackVisits === '1' ? ' checked' : '' %>> Count visitors</label>
+  <label>Time zone <small>decides where one day ends for the visitor counts and dates, for example Asia/Kathmandu</small><input name="timezone" value="<%= s.timezone %>" maxlength="60"></label>
+</section>
+<p><button class="btn primary">Save changes</button></p>
+</form>
+
+<section class="panel form danger-zone" id="danger">
+  <h2>Clear the visitor counts</h2>
+  <p class="fine">Deletes every recorded visit and sets every entry's read count to zero. This cannot be undone.</p>
+  <form method="post" action="/admin/visits/reset" class="inline">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label>Type RESET to confirm<input name="confirm" autocomplete="off"></label>
+    <button class="btn danger">Clear visitor counts</button>
+  </form>
+</section>
+<%- include('_foot') %>

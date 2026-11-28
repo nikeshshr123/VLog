@@ -1,0 +1,22 @@
+# Render Blueprint: New + > Blueprint, pick this repository, fill in the two secrets when asked.
+services:
+  - type: web
+    name: ledger-of-nights
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: ADMIN_USERNAME
+        value: Admin001
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true

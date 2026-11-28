@@ -1,0 +1,76 @@
+<%- include('_head') %>
+<% const live = post.status === 'published'; %>
+<form class="editor" method="post" action="<%= post.id ? '/admin/posts/' + post.id : '/admin/posts' %>" enctype="multipart/form-data" data-dirty-guard>
+<input type="hidden" name="_csrf" value="<%= csrf %>">
+<header class="head">
+  <h1><%= post.id ? 'Edit entry' : 'New entry' %> <span class="pill <%= post.status %>"><%= live ? 'Published' : 'Draft' %></span></h1>
+  <div class="head-acts">
+    <% if (post.id) { %><a class="btn" href="/writing/<%= post.slug %>" target="_blank" rel="noopener"><%= live ? 'View' : 'Preview on site' %></a><% } %>
+    <% if (live) { %><button class="btn" name="action" value="unpublish">Move to drafts</button><button class="btn primary" name="action" value="save">Save changes</button>
+    <% } else { %><button class="btn" name="action" value="save">Save draft</button><button class="btn primary" name="action" value="publish">Publish</button><% } %>
+  </div>
+</header>
+<% if (error) { %><p class="flash bad" role="alert"><%= error %></p><% } %>
+
+<div class="editor-grid">
+<div class="editor-main">
+  <div class="langtabs" role="group" aria-label="Language of this text">
+    <button type="button" data-pane="en" aria-pressed="true">English</button>
+    <button type="button" data-pane="ne" aria-pressed="false" lang="ne">??????</button>
+    <span class="fine">Write in one language or both. A reader who picks a language you left empty is shown the other one.</span>
+  </div>
+  <label class="title-field pane" data-pane="en"><span class="sr">Title in English</span><input name="title" value="<%= post.title %>" placeholder="Title" maxlength="200"></label>
+  <label class="title-field pane" data-pane="ne"><span class="sr">Title in Nepali</span><input name="title_ne" value="<%= post.title_ne %>" placeholder="??????" maxlength="200" lang="ne"></label>
+  <div class="tools" role="toolbar" aria-label="Formatting">
+    <button type="button" data-md="bold" title="Bold"><b>B</b></button>
+    <button type="button" data-md="italic" title="Italic"><i>I</i></button>
+    <button type="button" data-md="h2" title="Section heading">Heading</button>
+    <button type="button" data-md="quote" title="Pull quote">Quote</button>
+    <button type="button" data-md="link" title="Link">Link</button>
+    <button type="button" data-md="rule" title="Break between sections">Break</button>
+    <button type="button" data-md="image" title="Upload a picture into the text">Add picture</button>
+    <input type="file" id="inline-file" accept="image/*" hidden>
+    <span class="tools-gap"></span>
+    <button type="button" id="toggle-preview" aria-pressed="false">Preview</button>
+  </div>
+  <textarea class="pane" data-pane="en" data-md-area name="body" id="body" rows="22" placeholder="Write. Leave a blank line between paragraphs. In a poem, every line break is kept."><%= post.body %></textarea>
+  <textarea class="pane" data-pane="ne" data-md-area name="body_ne" id="body-ne" rows="22" lang="ne" placeholder="???? ??????????? ????????????? ????? ???? ???? ???? ???????????"><%= post.body_ne %></textarea>
+  <div id="preview" class="preview" hidden></div>
+  <p class="fine" id="count"></p>
+</div>
+
+<aside class="editor-side">
+  <fieldset><legend>Kind</legend>
+    <div class="seg">
+    <% Object.keys(KINDS).forEach(function (k) { %><label><input type="radio" name="kind" value="<%= k %>"<%= post.kind === k ? ' checked' : '' %>><span><%= KINDS[k] %></span></label><% }) %>
+    </div>
+    <p class="fine">Poems keep their line breaks. Fragments are set large. Pictures appear on the Pictures page.</p>
+  </fieldset>
+  <fieldset><legend>Cover picture</legend>
+    <div class="picker">
+      <label class="pick none"><input type="radio" name="cover" value="none"<%= !post.cover_image_id ? ' checked' : '' %>><span>None</span></label>
+      <% library.forEach(function (im) { %>
+      <label class="pick"><input type="radio" name="cover" value="<%= im.id %>"<%= post.cover_image_id === im.id ? ' checked' : '' %>><img src="/media/<%= im.id %>?size=thumb" alt="<%= im.alt || im.filename %>" loading="lazy"></label>
+      <% }) %>
+    </div>
+    <label class="file">Or upload a new one<input type="file" name="cover_file" accept="image/*"></label>
+  </fieldset>
+  <fieldset><legend>Details</legend>
+    <label>Short summary <small>shown in lists; leave empty to use the opening lines</small><textarea name="excerpt" rows="3" maxlength="400"><%= post.excerpt %></textarea></label>
+    <label>Short summary in Nepali<textarea name="excerpt_ne" rows="3" maxlength="400" lang="ne"><%= post.excerpt_ne %></textarea></label>
+    <label>Tags <small>separate with commas</small><input name="tags" value="<%= post.tags %>" placeholder="night, patience"></label>
+    <label>Web address <small>leave empty to make one from the title</small><input name="slug" value="<%= post.slug %>" placeholder="made-from-the-title"></label>
+    <label>Date <small>past dates backdate it; future dates schedule it</small>
+      <input type="datetime-local" id="when" data-iso="<%= post.published_at ? new Date(post.published_at).toISOString() : '' %>">
+      <input type="hidden" name="published_at_iso" id="when-iso"></label>
+    <% if (post.published_at) { %><p class="fine phase-line"><%- moonSVG(phaseOf(post.published_at), { size: 18 }) %> Dated under a <%= nameOf(phaseOf(post.published_at)) %>.</p><% } %>
+  </fieldset>
+</aside>
+</div>
+</form>
+<% if (post.id) { %>
+<form class="danger-row" method="post" action="/admin/posts/<%= post.id %>/delete" data-confirm="Delete this entry? This cannot be undone.">
+  <input type="hidden" name="_csrf" value="<%= csrf %>"><button class="linkish danger">Delete this entry</button>
+</form>
+<% } %>
+<%- include('_foot') %>

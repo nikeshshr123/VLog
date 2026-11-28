@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Sign in | <%= s.siteTitle %></title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="/css/admin.css?v=3">
+</head>
+<body class="login">
+<form class="login-card" method="post" action="/admin/login" autocomplete="on">
+  <%- moonSVG(livePhase, { size: 76, detail: true }) %>
+  <h1><%= s.siteTitle %></h1>
+  <p class="hint">Sign in to write.</p>
+  <% if (error) { %><p class="flash bad" role="alert"><%= error %></p><% } %>
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <label>Username<input name="username" value="<%= username %>" autocomplete="username" required autofocus></label>
+  <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+  <button class="btn primary">Sign in</button>
+  <a class="back" href="/">Back to the site</a>
+</form>
+</body>
+</html>

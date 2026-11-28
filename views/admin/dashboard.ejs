@@ -1,0 +1,64 @@
+<%- include('_head') %>
+<header class="head"><h1>Overview</h1><a class="btn primary" href="/admin/posts/new">Write a new entry</a></header>
+<% if (dbKind !== 'postgres') { %><p class="flash warn">Running on the local practice database. On Render, set DATABASE_URL so nothing is lost between deploys.</p><% } %>
+
+<section class="tiles" aria-label="Visitors">
+  <% [['Today', stats.today], ['Last 7 days', stats.week], ['Last 30 days', stats.month], ['Since the start', stats.total]].forEach(function (t) { %>
+  <div class="tile"><p class="tile-k"><%= t[0] %></p><p class="tile-n"><%= (t[1].visitors || 0).toLocaleString('en') %></p>
+    <p class="tile-s"><%= t[1].visitors === 1 ? 'visitor' : 'visitors' %>, <%= (t[1].views || 0).toLocaleString('en') %> page <%= t[1].views === 1 ? 'view' : 'views' %></p></div>
+  <% }) %>
+</section>
+
+<section class="panel">
+  <h2>Visitors per day, last 30 days</h2>
+  <% const max = Math.max(1, ...stats.series.map(d => d.views)); const W = 900, H = 200, bw = W / stats.series.length; %>
+  <% if (!stats.month.views) { %><p class="none">No visits counted yet. Your own visits while signed in are never counted.</p><% } else { %>
+  <svg class="chart" viewBox="0 0 <%= W %> <%= H + 26 %>" role="img" aria-label="Bar chart of page views and visitors per day">
+    <line x1="0" x2="<%= W %>" y1="<%= H %>" y2="<%= H %>" class="axis"/>
+    <text x="0" y="12" class="lbl"><%= max %> views</text>
+    <% stats.series.forEach(function (d, i) { const vh = d.views / max * (H - 24), uh = d.visitors / max * (H - 24); %>
+      <g><title><%= d.day %>: <%= d.visitors %> visitors, <%= d.views %> views</title>
+      <rect x="<%= (i * bw + 3).toFixed(1) %>" y="<%= (H - vh).toFixed(1) %>" width="<%= (bw - 6).toFixed(1) %>" height="<%= vh.toFixed(1) %>" rx="2" class="bar-v"/>
+      <rect x="<%= (i * bw + 3).toFixed(1) %>" y="<%= (H - uh).toFixed(1) %>" width="<%= (bw - 6).toFixed(1) %>" height="<%= uh.toFixed(1) %>" rx="2" class="bar-u"/></g>
+      <% if (i % 5 === 0 || i === stats.series.length - 1) { %><text x="<%= (i * bw + bw / 2).toFixed(1) %>" y="<%= H + 18 %>" text-anchor="middle" class="lbl"><%= d.day.slice(8) %>/<%= d.day.slice(5, 7) %></text><% } %>
+    <% }) %>
+  </svg>
+  <p class="legend"><span class="sw u"></span>Visitors <span class="sw v"></span>Page views</p>
+  <% } %>
+</section>
+
+<div class="cols">
+<section class="panel">
+  <h2>Most read, last 30 days</h2>
+  <% if (!stats.topPosts.length) { %><p class="none">Nothing read yet.</p><% } else { %>
+  <table><thead><tr><th>Entry</th><th class="num">Visitors</th><th class="num">Views</th></tr></thead><tbody>
+    <% stats.topPosts.forEach(function (p) { %><tr><td><a href="/admin/posts/<%= p.id %>"><%= p.title || p.title_ne %></a></td><td class="num"><%= p.visitors %></td><td class="num"><%= p.views %></td></tr><% }) %>
+  </tbody></table><% } %>
+</section>
+<section class="panel">
+  <h2>Where readers came from</h2>
+  <% if (!stats.refs.length) { %><p class="none">No links from other sites yet.</p><% } else { %>
+  <table><tbody><% stats.refs.forEach(function (r) { %><tr><td><%= r.referrer %></td><td class="num"><%= r.views %></td></tr><% }) %></tbody></table><% } %>
+  <h2 class="gap">Read on</h2>
+  <% if (!stats.devices.length) { %><p class="none">No data yet.</p><% } else { %>
+  <table><tbody><% stats.devices.forEach(function (r) { %><tr><td><%= r.device.charAt(0).toUpperCase() + r.device.slice(1) %></td><td class="num"><%= r.views %></td></tr><% }) %></tbody></table><% } %>
+</section>
+</div>
+
+<div class="cols">
+<section class="panel">
+  <h2>The ledger</h2>
+  <table><tbody>
+    <tr><td>Published entries</td><td class="num"><%= counts.published %></td></tr>
+    <tr><td>Drafts</td><td class="num"><%= counts.drafts %></td></tr>
+    <tr><td>Pictures</td><td class="num"><%= counts.pictures %> (<%= (Number(counts.bytes) / 1048576).toFixed(1) %> MB)</td></tr>
+  </tbody></table>
+</section>
+<section class="panel">
+  <h2>Last touched</h2>
+  <% if (!recent.length) { %><p class="none">Nothing written yet.</p><% } else { %>
+  <table><tbody><% recent.forEach(function (p) { %><tr><td><a href="/admin/posts/<%= p.id %>"><%= p.title || p.title_ne %></a></td><td class="num"><%= p.status === 'published' ? 'Published' : 'Draft' %></td></tr><% }) %></tbody></table><% } %>
+</section>
+</div>
+<p class="fine">A visitor is one browser on one day. No IP addresses or cookies are stored for readers.</p>
+<%- include('_foot') %>

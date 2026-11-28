@@ -1,0 +1,15 @@
+</main>
+<footer class="foot">
+  <div class="foot-phase"><%- moonSVG(livePhase, { size: 30 }) %>
+    <p><%= t('footTonight', { phase: nameOf(livePhase) }) %></p></div>
+  <% if (S('footerNote')) { %><p class="foot-note"><%= S('footerNote') %></p><% } %>
+  <p class="foot-links">
+    <% const links = String(s.socials || '').split('\n').map(l => l.split('|').map(x => x.trim())).filter(l => l.length === 2 && /^(https?:\/\/|mailto:)/i.test(l[1])); %>
+    <% links.forEach(function (l) { %><a href="<%= l[1] %>" rel="me noopener"><%= l[0] %></a><% }) %>
+    <a href="/feed.xml">RSS</a>
+  </p>
+  <p class="foot-copy">&copy; <%= t.num(year).replace(/,/g, '') %> <%= S('siteTitle') %><% if (S('madeBy')) { %><span class="foot-made"><%= t('madeBy', { name: S('madeBy') }) %></span><% } %></p>
+</footer>
+<script src="/js/sky.js?v=4" defer></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "name": "ledger-of-nights",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A moonlit blog for essays, poems and pictures, with an admin panel and visitor counts.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.2.17",
+    "bcryptjs": "^3.0.2",
+    "compression": "^1.8.0",
+    "cookie-session": "^2.1.0",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0",
+    "marked": "^15.0.0",
+    "multer": "^2.0.0",
+    "pg": "^8.13.0",
+    "sanitize-html": "^2.14.0",
+    "sharp": "^0.35.5"
+  }
+}

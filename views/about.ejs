@@ -1,0 +1,8 @@
+<%- include('partials/head', { bodyClass: 'is-post' }) %>
+<article class="post">
+  <header class="post-head"><h1><%= S('aboutTitle') %></h1></header>
+  <% if (s.aboutImageId) { %><figure class="post-cover portrait"><img src="/media/<%= s.aboutImageId %>" alt="<%= s.authorName || 'The author' %>"></figure><% } %>
+  <div class="prose"><%- html %></div>
+  <% if (s.authorName) { %><footer class="post-foot"><p class="post-sign"><%= s.authorName %></p></footer><% } %>
+</article>
+<%- include('partials/foot') %>

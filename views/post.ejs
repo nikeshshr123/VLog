@@ -1,0 +1,28 @@
+<%- include('partials/head', { bodyClass: 'is-post kind-' + post.kind, ogImage: post.cover_image_id ? '/media/' + post.cover_image_id : null }) %>
+<article class="post">
+  <% if (draft) { %><p class="draft-note">This is a draft. Only you can see it. <a href="/admin/posts/<%= post.id %>">Edit</a></p><% } %>
+  <header class="post-head">
+    <p class="post-meta"><%= post.kindName %><% if (post.published_at) { %>, <time datetime="<%= new Date(post.published_at).toISOString() %>"><%= fmtDate(post.published_at, true) %></time><% } %><% if (post.kind === 'essay') { %>, <%= t('minutes', t.num(post.minutes)) %><% } %></p>
+    <h1><%= post.title %></h1>
+    <% if (s.showPhaseOnPosts === '1' && post.published_at) { const pp = phaseOf(post.published_at); %>
+    <p class="post-phase"><%- moonSVG(pp, { size: 30 }) %><span><%= t('under', { phase: nameOf(pp) }) %></span></p>
+    <% } %>
+  </header>
+  <% if (post.cover_image_id) { %>
+  <figure class="post-cover"><img src="/media/<%= post.cover_image_id %>" alt="<%= post.title %>"></figure>
+  <% } %>
+  <div class="prose"><%- post.html %></div>
+  <footer class="post-foot">
+    <% if (s.authorName) { %><p class="post-sign"><%= s.authorName %></p><% } %>
+    <% if (post.tagList.length) { %><p class="post-tags"><%= t('filed') %> <% post.tagList.forEach(function (tg, i) { %><a href="/writing?tag=<%= encodeURIComponent(tg) %>"><%= tg %></a><%= i < post.tagList.length - 1 ? ', ' : '' %><% }) %></p><% } %>
+    <% if (s.showViews === '1' && !draft) { %><p class="post-views"><%= t('read', lang === 'ne' ? t.num(post.views) : post.views) %></p><% } %>
+    <% if (isAdmin && !draft) { %><p class="post-views"><a href="/admin/posts/<%= post.id %>">Edit this entry</a></p><% } %>
+  </footer>
+</article>
+<% if (newer || older) { %>
+<nav class="neighbours" aria-label="More">
+  <% if (older) { %><a class="older" href="/writing/<%= older.slug %>"><span><%= t('before') %></span><%= P(older, 'title') %></a><% } else { %><span></span><% } %>
+  <% if (newer) { %><a class="newer" href="/writing/<%= newer.slug %>"><span><%= t('after') %></span><%= P(newer, 'title') %></a><% } %>
+</nav>
+<% } %>
+<%- include('partials/foot') %>

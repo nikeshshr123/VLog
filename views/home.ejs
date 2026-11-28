@@ -1,0 +1,49 @@
+<%- include('partials/head', { bodyClass: 'is-home' }) %>
+<% if (page === 1) { %>
+<section class="hero">
+  <div class="hero-moon" data-motion="<%= s.motion %>">
+    <canvas id="moon3d" data-phase="<%= phase.toFixed(4) %>" data-eclipse="<%= theme.eclipse ? 1 : 0 %>" data-south="<%= s.hemisphere === 'south' ? 1 : 0 %>" data-motion="<%= s.motion %>" aria-hidden="true"></canvas>
+    <div class="hero-moon-flat"><%- moonSVG(phase, { size: 480, detail: true, hero: true }) %></div>
+    <% if (theme.cosmos) { %>
+    <div class="orbits" aria-hidden="true">
+      <div class="orbit o1"><i><%- moonSVG(0.34, { size: 34, detail: true }) %></i></div>
+      <div class="orbit o2"><i><%- moonSVG(0.62, { size: 18 }) %></i></div>
+    </div>
+    <% } %>
+  </div>
+  <div class="hero-words">
+    <h1><%= S('siteTitle') %></h1>
+    <% if (S('tagline')) { %><p class="hero-tag"><%= S('tagline') %></p><% } %>
+    <% if (S('epigraph')) { %>
+    <blockquote class="hero-epi"><p><%= S('epigraph') %></p><% if (S('epigraphBy')) { %><footer><%= S('epigraphBy') %></footer><% } %></blockquote>
+    <% } %>
+    <p class="hero-tonight"><%= t(s.moonMode === 'live' ? 'tonight' : 'always', { phase: phaseName, n: lit }) %></p>
+    <% if (theme.cosmos) { %>
+    <ol class="month" aria-label="<%= t('month') %>">
+      <% [0, .125, .25, .375, .5, .625, .75, .875].forEach(function (p) { const now = Math.abs(((phase - p + 1.5) % 1) - .5) < .0626; %>
+      <li<%- now ? ' class="now"' : '' %> title="<%= nameOf(p) %>"><%- moonSVG(p, { size: 30 }) %></li>
+      <% }) %>
+    </ol>
+    <% } %>
+  </div>
+</section>
+<% if (S('homeIntro')) { %><p class="home-intro"><%= S('homeIntro') %></p><% } %>
+<% } %>
+
+<section class="ledger" aria-labelledby="lately">
+  <h2 id="lately"><%= page === 1 ? S('listHeading') : t('earlier') %></h2>
+  <% if (!posts.length) { %>
+    <p class="empty"><%= t('emptyHome') %><% if (isAdmin) { %> <a href="/admin/posts/new"><%= t('writeFirst') %></a><% } %></p>
+  <% } else { %>
+  <ol class="entries">
+    <% posts.forEach(function (p) { %><%- include('partials/entry', { p: p }) %><% }) %>
+  </ol>
+  <% } %>
+  <nav class="pager" aria-label="Pages">
+    <% if (page < pages) { %><a href="/?page=<%= page + 1 %>"><%= t('earlier') %></a><% } %>
+    <% if (page > 1) { %><a href="<%= page === 2 ? '/' : '/?page=' + (page - 1) %>"><%= t('later') %></a><% } %>
+    <% if (total > posts.length) { %><a href="/writing"><%= t('byYear') %></a><% } %>
+  </nav>
+</section>
+<script src="/js/moon3d.js?v=4" defer></script>
+<%- include('partials/foot') %>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="<%= lang %>" data-theme="<%= themeKey %>"<%= theme.light ? ' data-light' : '' %>>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= title ? title + ' | ' + S('siteTitle') : S('siteTitle') %></title>
+<meta name="description" content="<%= (typeof description !== 'undefined' && description) || S('metaDescription') %>">
+<meta name="theme-color" content="<%= theme.vars.sky %>">
+<meta property="og:title" content="<%= title || S('siteTitle') %>">
+<meta property="og:description" content="<%= (typeof description !== 'undefined' && description) || S('tagline') %>">
+<% if (typeof ogImage !== 'undefined' && ogImage) { %><meta property="og:image" content="<%= ogImage %>"><% } %>
+<link rel="alternate" type="application/rss+xml" title="<%= S('siteTitle') %>" href="/feed.xml">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="<%= font.href %>">
+<% if (lang === 'ne') { %><link rel="stylesheet" href="<%= DEVA_HREF %>"><% } %>
+<style><%- themeCSS %></style>
+<link rel="stylesheet" href="/css/site.css?v=3">
+</head>
+<body class="<%= typeof bodyClass !== 'undefined' ? bodyClass : '' %>">
+<a class="skip" href="#main"><%= t('skip') %></a>
+<% if (s.showStars === '1' || theme.cosmos) { %><canvas id="sky" aria-hidden="true" data-density="<%= theme.cosmos ? 'dense' : s.starDensity %>" data-cosmos="<%= theme.cosmos ? 1 : 0 %>" data-motion="<%= s.motion %>"></canvas><% } %>
+<header class="top">
+  <a class="top-name" href="/"><span class="top-moon"><%- moonSVG(phase, { size: 22 }) %></span><%= S('siteTitle') %></a>
+  <nav aria-label="Main">
+    <a href="/writing"<%- path.startsWith('/writing') ? ' aria-current="page"' : '' %>><%= t('navWriting') %></a>
+    <% if (s.showGallery === '1') { %><a href="/gallery"<%- path === '/gallery' ? ' aria-current="page"' : '' %>><%= t('navPictures') %></a><% } %>
+    <% if (s.showAbout === '1') { %><a href="/about"<%- path === '/about' ? ' aria-current="page"' : '' %>><%= t('navAbout') %></a><% } %>
+    <% if (isAdmin) { %><a class="top-admin" href="/admin"><%= t('navAdmin') %></a><% } %>
+    <span class="lang" role="group" aria-label="Language / ????">
+      <a href="?lang=en" lang="en"<%- lang === 'en' ? ' aria-current="true"' : '' %>>English</a>
+      <a href="?lang=ne" lang="ne"<%- lang === 'ne' ? ' aria-current="true"' : '' %>>??????</a>
+    </span>
+  </nav>
+</header>
+<main id="main">
